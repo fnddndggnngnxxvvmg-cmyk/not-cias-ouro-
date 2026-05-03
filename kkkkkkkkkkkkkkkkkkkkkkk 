@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOTÍCIAS OURO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #0a0a0f;
+        }
+        .font-title { font-family: 'Orbitron', sans-serif; }
+        .font-mono { font-family: 'Share Tech Mono', monospace; }
+        .panel {
+            background: rgba(10, 10, 15, 0.85);
+            border: 1px solid #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.6), inset 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+        .text-glow { 
+            color: #00ffcc; 
+            text-shadow: 0 0 8px #00ffcc, 0 0 15px #00ffcc;
+        }
+        .text-yellow-glow {
+            color: #faff00;
+            text-shadow: 0 0 8px #faff00;
+        }
+        .text-gold {
+            color: #FFD700;
+            text-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700;
+        }
+        .scan-line {
+            position: relative;
+            overflow: hidden;
+        }
+        .scan-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0) 0%,
+                rgba(0,255,204,0.08) 50%,
+                rgba(0,0,0,0) 100%
+            );
+            animation: scan 4s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #00ffcc;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="text-green-400 font-mono">
+
+    <div class="container mx-auto p-4 max-w-5xl">
+        
+        <!-- CABEÇALHO COM O NOME -->
+        <header class="text-center mb-8 scan-line">
+            <h1 class="font-title text-5xl md:text-7xl text-gold mb-2 tracking-widest">NOTÍCIAS OURO</h1>
+            <p class="text-xl text-cyan-300">[SISTEMA ONLINE] <span class="animate-pulse">●</span></p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- RELÓGIO -->
+            <div class="panel rounded-lg p-6 text-center">
+                <h2 class="font-title text-2xl mb-4 text-cyan-400">HORA ATUAL</h2>
+                <div id="clock" class="text-6xl font-bold text-yellow-glow my-4"></div>
+                <div id="date" class="text-lg text-green-300"></div>
+            </div>
+
+            <!-- COTAÇÃO DÓLAR -->
+            <div class="panel rounded-lg p-6 text-center">
+                <h2 class="font-title text-2xl mb-4 text-cyan-400">COTAÇÃO USD</h2>
+                <div class="text-6xl mb-2">💱</div>
+                <p class="text-lg">DÓLAR > REAL</p>
+                <p id="dollar-rate" class="text-4xl font-bold text-green-400 mt-2">CARREGANDO...</p>
+                <p class="text-sm text-cyan-300 mt-4">ATUALIZADO: <span id="update-time">--:--:--</span></p>
+            </div>
+
+            <!-- NOTÍCIAS RÁPIDAS -->
+            <div class="panel rounded-lg p-6">
+                <h2 class="font-title text-2xl mb-4 text-cyan-400 text-center">ALERTAS</h2>
+                <div id="news" class="space-y-3 text-left h-64 overflow-y-auto custom-scroll">
+                    <p class="text-green-500">> Conectando ao servidor...</p>
+                    <p class="text-green-500">> Aguarde...</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SEÇÃO PRINCIPAL DE NOTÍCIAS -->
+        <div class="panel rounded-lg p-6 mt-6">
+            <h2 class="font-title text-3xl mb-4 text-center text-gold">ÚLTIMAS NOTÍCIAS</h2>
+            <div id="news-full" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Conteúdo carrega aqui -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // RELÓGIO
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR');
+            const date = now.toLocaleDateString('pt-BR', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+            document.getElementById('clock').innerText = time;
+            document.getElementById('date').innerText = date;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // COTAÇÃO DO DÓLAR
+        async function fetchDollarRate() {
+            try {
+                const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                const data = await response.json();
+                const rate = data.rates.BRL;
+                document.getElementById('dollar-rate').innerText = `R$ ${rate.toFixed(2)}`;
+                document.getElementById('update-time').innerText = new Date().toLocaleTimeString();
+            } catch (error) {
+                document.getElementById('dollar-rate').innerText = 'ERRO';
+            }
+        }
+        fetchDollarRate();
+        setInterval(fetchDollarRate, 30000);
+
+        // NOTÍCIAS
+        async function fetchNews() {
+            try {
+                const newsData = [
+                    { title: "ECONOMIA EM FOCO", summary: "Mercado financeiro apresenta movimentos importantes nesta sessão." },
+                    { title: "MERCADO DE AÇÕES", summary: "Investidores atentos às novas diretrizes e indicadores econômicos." },
+                    { title: "DÓLAR E MOEDAS", summary: "Variações na taxa de câmbio impactam o comércio exterior." },
+                    { title: "TECNOLOGIA", summary: "Novas ferramentas digitais facilitam o dia a dia dos usuários." },
+                    { title: "POLÍTICA", summary: "Acompanhamento dos principais acontecimentos políticos do país." },
+                    { title: "MUNDO CONECTADO", summary: "O que acontece de importante no cenário internacional." }
+                ];
+
+                let newsSide = '';
+                newsData.forEach(n => {
+                    newsSide += `<div class="border-b border-cyan-900 pb-2">
+                                    <p class="text-lg font-bold text-yellow-400">> ${n.title}</p>
+                                    <p class="text-sm text-green-400">${n.summary}</p>
+                                 </div>`;
+                });
+                document.getElementById('news').innerHTML = newsSide;
+
+                let newsFull = '';
+                newsData.forEach(n => {
+                    newsFull += `<div class="panel p-4 rounded">
+                                    <h3 class="text-xl font-bold text-glow">${n.title}</h3>
+                                    <p class="mt-2 text-green-300">${n.summary}</p>
+                                 </div>`;
+                });
+                document.getElementById('news-full').innerHTML = newsFull;
+
+            } catch (error) {
+                document.getElementById('news').innerHTML = "<p>> ERRO: Falha na conexão.</p>";
+            }
+        }
+        fetchNews();
+
+    </script>
+
+</body>
+</html>
